@@ -1,0 +1,341 @@
+---
+export interface Props {
+  roomId: string;
+  pricePerNight: number;
+  roomName?: string;
+}
+
+const { roomId, pricePerNight, roomName = 'Room' } = Astro.props;
+---
+
+<div class="rounded-3xl bg-white p-8 shadow-luxury" id="booking-form-section">
+  <div class="mb-6 flex items-center justify-between">
+    <div>
+      <h2 class="font-serif text-2xl font-bold text-warm-900">Reserve Your Stay</h2>
+      <p class="mt-1 text-sm text-warm-500">All fields marked * are required</p>
+    </div>
+    <div class="text-right">
+      <span class="text-3xl font-bold text-terracotta-600">${pricePerNight}</span>
+      <span class="text-sm text-warm-400"> / night</span>
+    </div>
+  </div>
+
+  <!-- Total cost display -->
+  <div id="cost-summary" class="mb-6 hidden rounded-2xl bg-cream-50 p-4 border border-cream-200">
+    <div class="flex items-center justify-between text-sm">
+      <span class="text-warm-600">
+        $<span id="cost-rate">{pricePerNight}</span> × <span id="cost-nights">0</span> nights
+      </span>
+      <span class="font-semibold text-warm-900">
+        $<span id="cost-total">0</span>
+      </span>
+    </div>
+    <div class="mt-2 flex items-center justify-between text-sm">
+      <span class="text-warm-600">Taxes & fees (10%)</span>
+      <span class="text-warm-600">$<span id="cost-tax">0</span></span>
+    </div>
+    <div class="mt-3 border-t border-cream-200 pt-3 flex items-center justify-between font-semibold">
+      <span class="text-warm-900">Grand Total</span>
+      <span class="text-terracotta-600 text-lg">$<span id="cost-grand">0</span></span>
+    </div>
+  </div>
+
+  <form
+    id="booking-form"
+    class="space-y-5"
+    novalidate
+    data-room-id={roomId}
+    data-price={pricePerNight}
+  >
+    <!-- Dates row -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label for="check-in" class="mb-1.5 block text-sm font-medium text-warm-700">
+          Check-in Date *
+        </label>
+        <input
+          type="date"
+          id="check-in"
+          name="checkIn"
+          required
+          min={new Date().toISOString().split('T')[0]}
+          class="input-field"
+          aria-describedby="check-in-hint"
+        />
+        <span id="check-in-hint" class="sr-only">Select your check-in date</span>
+      </div>
+      <div>
+        <label for="check-out" class="mb-1.5 block text-sm font-medium text-warm-700">
+          Check-out Date *
+        </label>
+        <input
+          type="date"
+          id="check-out"
+          name="checkOut"
+          required
+          class="input-field"
+        />
+      </div>
+    </div>
+
+    <!-- Guests row -->
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label for="adults" class="mb-1.5 block text-sm font-medium text-warm-700">
+          Adults *
+        </label>
+        <select id="adults" name="adults" required class="input-field">
+          {[1, 2, 3, 4].map((n) => (
+            <option value={n} selected={n === 2}>{n} Adult{n > 1 ? 's' : ''}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label for="children" class="mb-1.5 block text-sm font-medium text-warm-700">
+          Children
+        </label>
+        <select id="children" name="children" class="input-field">
+          {[0, 1, 2, 3].map((n) => (
+            <option value={n} selected={n === 0}>{n === 0 ? 'No children' : `${n} Child${n > 1 ? 'ren' : ''}`}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <!-- Guest info -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label for="guest-name" class="mb-1.5 block text-sm font-medium text-warm-700">
+          Full Name *
+        </label>
+        <input
+          type="text"
+          id="guest-name"
+          name="guestName"
+          placeholder="John Smith"
+          required
+          autocomplete="name"
+          class="input-field"
+        />
+      </div>
+      <div>
+        <label for="guest-email" class="mb-1.5 block text-sm font-medium text-warm-700">
+          Email Address *
+        </label>
+        <input
+          type="email"
+          id="guest-email"
+          name="guestEmail"
+          placeholder="john@example.com"
+          required
+          autocomplete="email"
+          class="input-field"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="guest-phone" class="mb-1.5 block text-sm font-medium text-warm-700">
+        Phone Number
+      </label>
+      <input
+        type="tel"
+        id="guest-phone"
+        name="guestPhone"
+        placeholder="+1 (555) 000-0000"
+        autocomplete="tel"
+        class="input-field"
+      />
+    </div>
+
+    <!-- Special requests -->
+    <div>
+      <label for="special-requests" class="mb-1.5 block text-sm font-medium text-warm-700">
+        Special Requests
+      </label>
+      <textarea
+        id="special-requests"
+        name="specialRequests"
+        rows="3"
+        placeholder="Dietary requirements, bedding preferences, anniversary setup, late check-in..."
+        class="input-field resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Error / success messages -->
+    <div id="booking-error" class="hidden rounded-xl bg-red-50 p-4 text-sm text-red-700 border border-red-200">
+      <strong>Please fix the following:</strong>
+      <ul id="error-list" class="mt-1 ml-4 list-disc"></ul>
+    </div>
+
+    <div id="booking-success" class="hidden rounded-xl bg-green-50 p-4 border border-green-200">
+      <div class="flex items-center gap-2 text-green-800 font-semibold">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Reservation Request Received!
+      </div>
+      <p class="mt-1 text-sm text-green-700">We'll confirm your booking within 2 hours. Check your email for details.</p>
+    </div>
+
+    <!-- Submit -->
+    <button
+      type="submit"
+      id="booking-submit"
+      class="btn-primary w-full py-4 text-base"
+      aria-live="polite"
+    >
+      <span id="btn-text">Confirm Reservation</span>
+      <svg id="btn-spinner" class="hidden h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+      </svg>
+    </button>
+
+    <p class="text-center text-xs text-warm-400">
+      🔒 Secure booking — free cancellation up to 48 hours before arrival
+    </p>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+  const checkIn = document.getElementById('check-in') as HTMLInputElement | null;
+  const checkOut = document.getElementById('check-out') as HTMLInputElement | null;
+  const costSummary = document.getElementById('cost-summary');
+  const costNights = document.getElementById('cost-nights');
+  const costTotal = document.getElementById('cost-total');
+  const costTax = document.getElementById('cost-tax');
+  const costGrand = document.getElementById('cost-grand');
+  const bookingError = document.getElementById('booking-error');
+  const errorList = document.getElementById('error-list');
+  const bookingSuccess = document.getElementById('booking-success');
+  const submitBtn = document.getElementById('booking-submit');
+  const btnText = document.getElementById('btn-text');
+  const btnSpinner = document.getElementById('btn-spinner');
+
+  const pricePerNight = parseInt(form?.dataset.price ?? '0', 10);
+  const roomId = form?.dataset.roomId ?? '';
+
+  // Load saved dates from localStorage
+  const savedCheckIn = localStorage.getItem('hotel_checkin');
+  const savedCheckOut = localStorage.getItem('hotel_checkout');
+  if (savedCheckIn && checkIn) checkIn.value = savedCheckIn;
+  if (savedCheckOut && checkOut) checkOut.value = savedCheckOut;
+
+  const updateCostSummary = () => {
+    if (!checkIn?.value || !checkOut?.value) {
+      costSummary?.classList.add('hidden');
+      return;
+    }
+    const inDate = new Date(checkIn.value);
+    const outDate = new Date(checkOut.value);
+    const nights = Math.ceil((outDate.getTime() - inDate.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (nights > 0) {
+      const total = nights * pricePerNight;
+      const tax = Math.ceil(total * 0.1);
+      const grand = total + tax;
+
+      if (costNights) costNights.textContent = String(nights);
+      if (costTotal) costTotal.textContent = String(total);
+      if (costTax) costTax.textContent = String(tax);
+      if (costGrand) costGrand.textContent = String(grand);
+      costSummary?.classList.remove('hidden');
+
+      // Save to localStorage
+      localStorage.setItem('hotel_checkin', checkIn.value);
+      localStorage.setItem('hotel_checkout', checkOut.value);
+    } else {
+      costSummary?.classList.add('hidden');
+    }
+  };
+
+  checkIn?.addEventListener('change', () => {
+    // Ensure check-out is after check-in
+    if (checkIn.value && checkOut) {
+      const minOut = new Date(checkIn.value);
+      minOut.setDate(minOut.getDate() + 1);
+      checkOut.min = minOut.toISOString().split('T')[0];
+      if (checkOut.value && new Date(checkOut.value) <= new Date(checkIn.value)) {
+        checkOut.value = minOut.toISOString().split('T')[0];
+      }
+    }
+    updateCostSummary();
+  });
+
+  checkOut?.addEventListener('change', updateCostSummary);
+
+  // Initialize if pre-filled
+  if (savedCheckIn && savedCheckOut) updateCostSummary();
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    bookingError?.classList.add('hidden');
+    bookingSuccess?.classList.add('hidden');
+    if (errorList) errorList.innerHTML = '';
+
+    // Validation
+    const errors: string[] = [];
+    const data = new FormData(form);
+    if (!data.get('checkIn')) errors.push('Check-in date is required');
+    if (!data.get('checkOut')) errors.push('Check-out date is required');
+    if (!data.get('guestName')) errors.push('Full name is required');
+    const email = data.get('guestEmail') as string;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Valid email is required');
+
+    if (errors.length > 0) {
+      if (errorList) {
+        errors.forEach((err) => {
+          const li = document.createElement('li');
+          li.textContent = err;
+          errorList.appendChild(li);
+        });
+      }
+      bookingError?.classList.remove('hidden');
+      return;
+    }
+
+    // Loading state
+    if (btnText) btnText.textContent = 'Processing...';
+    btnSpinner?.classList.remove('hidden');
+    if (submitBtn) (submitBtn as HTMLButtonElement).disabled = true;
+
+    // Simulate network request
+    await new Promise((r) => setTimeout(r, 1500));
+
+    const bookingData = {
+      roomId,
+      roomName: document.title,
+      checkIn: data.get('checkIn'),
+      checkOut: data.get('checkOut'),
+      adults: data.get('adults'),
+      children: data.get('children'),
+      guestName: data.get('guestName'),
+      guestEmail: data.get('guestEmail'),
+      guestPhone: data.get('guestPhone'),
+      specialRequests: data.get('specialRequests'),
+      totalNights: costNights?.textContent,
+      grandTotal: `$${costGrand?.textContent}`,
+      timestamp: new Date().toISOString(),
+    };
+
+    console.log('🏨 Booking Submission:', bookingData);
+
+    // Reset loading state
+    if (btnText) btnText.textContent = 'Confirm Reservation';
+    btnSpinner?.classList.add('hidden');
+    if (submitBtn) (submitBtn as HTMLButtonElement).disabled = false;
+
+    form.reset();
+    costSummary?.classList.add('hidden');
+    bookingSuccess?.classList.remove('hidden');
+
+    // Scroll to success
+    bookingSuccess?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Clear localStorage dates
+    localStorage.removeItem('hotel_checkin');
+    localStorage.removeItem('hotel_checkout');
+  });
+</script>

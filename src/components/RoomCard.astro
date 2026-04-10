@@ -1,0 +1,104 @@
+---
+import type { Room } from '../data/rooms';
+
+export interface Props {
+  room: Room;
+  variant?: 'default' | 'featured';
+}
+
+const { room, variant = 'default' } = Astro.props;
+const isFeatured = variant === 'featured';
+---
+
+<article
+  class:list={[
+    'card group flex flex-col',
+    { 'ring-2 ring-terracotta-300': isFeatured }
+  ]}
+  aria-label={`${room.name} — $${room.pricePerNight} per night`}
+>
+  <!-- Image -->
+  <div class="relative overflow-hidden">
+    {isFeatured && (
+      <div class="absolute left-4 top-4 z-10 rounded-full bg-terracotta-500 px-3 py-1 text-xs font-semibold text-white shadow-gold">
+        Featured
+      </div>
+    )}
+    <div class="absolute right-4 top-4 z-10 rounded-full bg-warm-900/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+      {room.view}
+    </div>
+    <img
+      src={room.image}
+      alt={`${room.name} interior`}
+      loading="lazy"
+      width="800"
+      height="530"
+      class="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-110"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-warm-900/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="flex flex-1 flex-col p-6">
+    <!-- Price badge -->
+    <div class="mb-3 flex items-baseline justify-between">
+      <h3 class="font-serif text-xl font-bold text-warm-900">{room.name}</h3>
+      <div class="text-right">
+        <span class="text-2xl font-bold text-terracotta-600">${room.pricePerNight}</span>
+        <span class="text-xs text-warm-400">/night</span>
+      </div>
+    </div>
+
+    <!-- Meta info -->
+    <div class="mb-4 flex flex-wrap gap-3">
+      <span class="badge">
+        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        {room.beds}
+      </span>
+      <span class="badge">
+        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Up to {room.maxGuests} guests
+      </span>
+      <span class="badge">
+        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 0h-4m4 0l-5-5" />
+        </svg>
+        {room.sqft} sq ft
+      </span>
+    </div>
+
+    <!-- Description -->
+    <p class="mb-5 flex-1 text-sm leading-relaxed text-warm-600 line-clamp-2">
+      {room.shortDescription}
+    </p>
+
+    <!-- Highlights -->
+    <div class="mb-5 flex flex-wrap gap-2">
+      {room.highlights.map((h) => (
+        <span class="text-xs text-terracotta-600 font-medium">✦ {h}</span>
+      ))}
+    </div>
+
+    <!-- CTA buttons -->
+    <div class="flex gap-3">
+      <a
+        href={`/rooms/${room.id}`}
+        class="btn-primary flex-1 py-3 text-center text-sm"
+        aria-label={`Book ${room.name}`}
+      >
+        Book Now
+      </a>
+      <a
+        href={`/rooms/${room.id}`}
+        class="btn-secondary py-3 px-4 text-sm"
+        aria-label={`View details for ${room.name}`}
+      >
+        Details
+      </a>
+    </div>
+  </div>
+</article>

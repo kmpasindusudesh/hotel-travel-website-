@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-cream-50 font-sans text-warm-900 antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif;
+  }
+
+  ::selection {
+    @apply bg-terracotta-500/20 text-warm-900;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-cream-200;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-terracotta-500 rounded-full;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-terracotta-500 px-8 py-3.5 text-sm font-semibold text-white tracking-wide shadow-gold transition-all duration-300 hover:bg-terracotta-600 hover:shadow-luxury-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:ring-offset-2;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-terracotta-500 px-8 py-3 text-sm font-semibold text-terracotta-600 tracking-wide transition-all duration-300 hover:bg-terracotta-500 hover:text-white hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-terracotta-500 focus:ring-offset-2;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-warm-700 tracking-wide transition-all duration-200 hover:bg-warm-200/60 focus:outline-none;
+  }
+
+  .section-label {
+    @apply text-xs font-semibold uppercase tracking-widest text-terracotta-500;
+  }
+
+  .section-title {
+    @apply text-3xl font-serif font-bold text-warm-900 md:text-4xl lg:text-5xl;
+  }
+
+  .card {
+    @apply overflow-hidden rounded-3xl bg-cream-100 shadow-luxury transition-all duration-300 hover:shadow-luxury-lg hover:-translate-y-1;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-warm-200 bg-white px-4 py-3 text-sm text-warm-900 placeholder-warm-400 transition-all duration-200 focus:border-terracotta-500 focus:outline-none focus:ring-2 focus:ring-terracotta-500/20;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full bg-cream-200 px-3 py-1 text-xs font-medium text-warm-700;
+  }
+
+  .divider {
+    @apply mx-auto my-6 h-px w-16 bg-terracotta-500/40;
+  }
+
+  .overlay-dark {
+    @apply absolute inset-0 bg-gradient-to-t from-warm-900/80 via-warm-900/20 to-transparent;
+  }
+
+  .glass {
+    @apply bg-white/80 backdrop-blur-md border border-white/40 shadow-luxury;
+  }
+
+  /* Animated underline */
+  .nav-link {
+    @apply relative text-sm font-medium tracking-wide transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-terracotta-500 after:transition-all after:duration-300 hover:text-terracotta-600 hover:after:w-full;
+  }
+
+  .nav-link-active {
+    @apply text-terracotta-600 after:w-full;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-terracotta-600 to-gold-500 bg-clip-text text-transparent;
+  }
+
+  .animate-delay-100 { animation-delay: 100ms; }
+  .animate-delay-200 { animation-delay: 200ms; }
+  .animate-delay-300 { animation-delay: 300ms; }
+  .animate-delay-400 { animation-delay: 400ms; }
+
+  /* Masonry-like grid */
+  .masonry-grid {
+    columns: 1;
+    column-gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .masonry-grid { columns: 2; }
+  }
+  @media (min-width: 1024px) {
+    .masonry-grid { columns: 3; }
+  }
+
+  .masonry-item {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+}

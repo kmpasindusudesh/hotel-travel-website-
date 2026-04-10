@@ -1,0 +1,124 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string;
+}
+
+const {
+  title,
+  description = 'Grand Luxe Hotel & Resort — Experience unparalleled luxury with breathtaking ocean views, world-class dining, and bespoke amenities on Sri Lanka\'s golden coast.',
+  image = 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&auto=format&fit=crop&q=80',
+  canonicalURL = Astro.url.href,
+} = Astro.props;
+
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Grand Luxe Hotel & Resort</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} | Grand Luxe Hotel`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content="Grand Luxe Hotel & Resort" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Preconnect for Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Schema.org structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Hotel",
+        "name": "Grand Luxe Hotel & Resort",
+        "description": "Luxury hotel and resort with ocean views, fine dining, and world-class spa",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "12 Ocean Boulevard",
+          "addressLocality": "Mirissa",
+          "addressCountry": "LK"
+        },
+        "telephone": "+94 77 123 4567",
+        "url": "https://grandluxehotel.com",
+        "starRating": {
+          "@type": "Rating",
+          "ratingValue": "5"
+        }
+      }
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <!-- Page transition overlay -->
+    <div id="page-overlay" class="fixed inset-0 bg-warm-900 opacity-0 pointer-events-none z-50 transition-opacity duration-300"></div>
+
+    <script>
+      // Smooth page transitions
+      document.addEventListener('astro:before-preparation', () => {
+        const overlay = document.getElementById('page-overlay');
+        if (overlay) {
+          overlay.style.opacity = '0.3';
+        }
+      });
+      document.addEventListener('astro:after-swap', () => {
+        const overlay = document.getElementById('page-overlay');
+        if (overlay) {
+          overlay.style.opacity = '0';
+        }
+      });
+
+      // Intersection Observer for scroll animations
+      const observeElements = () => {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-up');
+                entry.target.classList.remove('opacity-0', 'translate-y-6');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+        );
+
+        document.querySelectorAll('[data-animate]').forEach((el) => {
+          el.classList.add('opacity-0', 'translate-y-6', 'transition-all', 'duration-700');
+          observer.observe(el);
+        });
+      };
+
+      observeElements();
+      document.addEventListener('astro:after-swap', observeElements);
+    </script>
+  </body>
+</html>
